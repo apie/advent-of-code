@@ -27,14 +27,37 @@ const findLargestPossibleJoltage = (bank: string): number => {
     p("joltage", joltage);
     return joltage;
 };
+const findLargestPossibleJoltage2 = (bank: string): number => {
+    p();
+    p("~~~~~~~~~~~~~~~~~~~~~~");
+    p("bank", bank);
+    let joltage = 1e13;
+    let bankArr = bank.split("");
+    while (joltage > 1e12) {
+        //continue removing lowest digit from the start
+        const minim = bankArr.min();
+        // p('lowest from the start:', minim)
+        const index = bankArr.indexOf(minim.toString());
+        p(bankArr.map((v, i) => i === index ? "|" + v + "|" : v).join(""));
+        delete bankArr[bankArr.indexOf(minim.toString())];
+        bankArr = bankArr.filter((battery) => !!battery);
+        // p(bankArr.join(''))
+        joltage = Number(bankArr.join(""));
+        p("joltage", joltage);
+    }
+    return joltage;
+};
 export const part1 = (banks: string[]): number => {
     console.log(
-        "Part 1: Find largest possible joltage each bank can produce and sum it.",
+        "Part 1: Find largest possible joltage each bank can produce by turning on exactly two batteries and sum it.",
     );
     return banks.map((bank) => findLargestPossibleJoltage(bank)).sum();
 };
 export const part2 = (banks: string[]): number => {
-    return 0;
+    console.log(
+        "Part 2: Find largest possible joltage each bank can produce by turning on exactly twelve batteries and sum it.",
+    );
+    return banks.map((bank) => findLargestPossibleJoltage2(bank)).sum();
 };
 
 function* d03(input: string): Generator<number> {
