@@ -15,6 +15,7 @@ https://adventofcode.com/
 - [2023](2023): Python
 - [2024](2024): Typescript
 - [2025](2025): Typescript
+- [2026](2026): Python
 
 ## Cookiecutter template for python based solutions
 How to use the cookiecutter template: `cookiecutter . -f -s dir_name=2022 day=1a`
