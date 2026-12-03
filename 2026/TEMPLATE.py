@@ -3,36 +3,51 @@
 # dependencies = [
 # ]
 # ///
+import sys
 import time
 import unittest
+
+from util import d
 
 day = __file__.split("/")[-1].removesuffix(".py")
 print("Day", day)
 
 
-def part1():
-    pass
+def part1(in_str: str) -> int:
+    """Part 1:"""
 
 
-def part2():
-    pass
+def part2(in_str: str) -> int:
+    """Part 2:"""
 
 
 class Tester(unittest.TestCase):
+    def setUp(self):
+        self.testinput = """
+"""
+
     def test_part1(self):
-        self.assertEqual(part1(), None)
+        self.assertEqual(part1(self.testinput), -1)
 
     def test_part2(self):
-        self.assertEqual(part2(), None)
+        self.assertEqual(part2(self.testinput), -1)
 
 
-result = unittest.main(exit=False)
+result = unittest.main(failfast=True, exit=False)
 if result.result.errors or result.result.failures:
-    exit(1)
+    sys.exit(1)
 print()
-for part in (part1, part2):
-    t0 = time.perf_counter()
-    ans = part()
-    t1 = time.perf_counter()
-    print(f"{part.__name__} answer:", ans)
-    print(f"(took {t1 - t0:2f} seconds)")
+
+
+# Redefine d to a noop function so we dont get debug print in the real program
+def d(): ...  # noqa
+
+
+with open(f"{day}.input") as in_file:
+    for part in (part1, part2):
+        in_file.seek(0)
+        t0 = time.perf_counter()
+        ans = part(in_file.read())
+        t1 = time.perf_counter()
+        print(f"{part.__name__} answer:", ans)
+        print(f"(took {t1 - t0:.3f} seconds)")
