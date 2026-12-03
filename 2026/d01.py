@@ -25,7 +25,7 @@ def part1(in_str: str) -> int:
     return product(int(id) for (id, _count) in c.most_common(3))
 
 def least_common(c: Counter, n: int):
-    return c.most_common(None)[-3:]
+    return c.most_common(None)[-n:]
 
 def part2(in_str: str) -> int:
     """Identify three least common IDs and multiply them together"""
