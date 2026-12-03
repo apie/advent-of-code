@@ -6,16 +6,12 @@
 import sys
 import time
 import unittest
-import operator
 from collections import Counter
-from collections.abc import Iterable
-from functools import reduce
+
+from util import product
 
 day = __file__.split("/")[-1].removesuffix(".py")
 print("Day", day)
-
-def product(iterable: Iterable) -> int:
-    return reduce(operator.mul, map(int, iterable))
 
 
 def part1(in_str: str) -> int:
