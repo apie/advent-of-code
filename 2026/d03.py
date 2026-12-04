@@ -7,14 +7,13 @@ import sys
 import time
 import unittest
 
-from util import d, Grid, Point
+from util import d, Grid, Point, distance
 
 day = __file__.split("/")[-1].removesuffix(".py")
 print("Day", day)
 
 
-def part1(in_str: str) -> int:
-    """Part 1: Count squares"""
+def parse_input(in_str: str) -> tuple[Grid, set[Point]]:
     trees = set()
 
     def collect_trees(x: int, y: int, val: str):
@@ -27,12 +26,19 @@ def part1(in_str: str) -> int:
     print()
     d(grid)
 
+    g = Grid(grid)
+    g.walk(collect_trees)
+    return (g, trees)
+
+
+def part1(in_str: str) -> int:
+    """Part 1: Count squares"""
+    g, trees = parse_input(in_str)
     squares = set()
     # walk the grid and for each cell check if it is a tree (#).
     # if true, go step by step both in x and y direction to search for trees at pos+x, pos+y and pos+xy that is a square
     # add the square as a tuple to the set
-    g = Grid(grid)
-    g.walk(collect_trees)
+
     visited = set()
     for tree in sorted(trees):
         if tree in visited:
@@ -40,27 +46,33 @@ def part1(in_str: str) -> int:
         d(f"considering tree {tree}")
         for otherx in trees - visited:
             if otherx.y != tree.y and otherx.x == tree.x:
-                distance = otherx.y - tree.y
-                d(" found other tree at same x pos", otherx, "distance:", distance)
+                distance_tree_otherx = distance(tree, otherx)
+                d(
+                    " found other tree at same x pos",
+                    otherx,
+                    "distance:",
+                    distance_tree_otherx,
+                )
                 # find one at same y pos and at same distance:
                 for othery in trees - visited:
                     if (
                         othery.x != tree.x
                         and othery.y == tree.y
-                        and (othery.x - tree.x == distance)
+                        and (distance(tree, othery) == distance_tree_otherx)
                     ):
                         d(
                             " found other tree at same y pos",
                             othery,
                             "and same distance",
                         )
-                        # find one at same y pos and at same distance:
+                        # find different one at same distance from otherx and othery
                         for otherxy in trees - visited:
                             if (
                                 otherxy.x != tree.x
                                 and otherxy.y != tree.y
-                                and (otherxy.x == tree.x + distance)
-                                and (otherxy.y == tree.y + distance)
+                                and distance(otherx, otherxy)
+                                == distance(othery, otherxy)
+                                == distance_tree_otherx
                             ):
                                 d(
                                     " found other tree at xy pos",
@@ -77,6 +89,7 @@ def part1(in_str: str) -> int:
 
 def part2(in_str: str) -> int:
     """Part 2:"""
+    return distance(Point(x=0, y=0), Point(x=10, y=10))
 
 
 class Tester(unittest.TestCase):
@@ -138,19 +151,84 @@ class Tester(unittest.TestCase):
 #.##.
 ..##.
 """
-        self.testinput5 = """
+        self.testinput5_1 = """
 #.#.#
 .....
 #.#.#
 .....
 #.#.#
 """
-        self.testinput30 = """
+        self.testinput30_1 = """
 #####
 #####
 #####
 #####
 #####
+"""
+
+        self.testinput1_5 = """
+#...#
+.....
+.....
+.....
+#...#
+"""
+        self.testinput1_6 = """
+.#...
+....#
+.....
+#....
+...#.
+"""
+        self.testinput1_7 = """
+..#..
+.....
+#...#
+.....
+..#..
+"""
+        self.testinput1_8 = """
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+"""
+        self.testinput6_1 = """
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+"""
+        self.testinput6_2 = """
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+"""
+        self.testinput5_2 = """
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+"""
+        self.testinput196_1 = """
+#######
+#######
+#######
+#######
+#######
+#######
+#######
 """
 
     def test_part1(self):
@@ -162,16 +240,23 @@ class Tester(unittest.TestCase):
         self.assertEqual(part1(self.testinput2_2), 2)
         self.assertEqual(part1(self.testinput2_3), 2)
         self.assertEqual(part1(self.testinput2_4), 2)
-        self.assertEqual(part1(self.testinput5), 5)
-        self.assertEqual(part1(self.testinput30), 30)
+        self.assertEqual(part1(self.testinput5_1), 5)
+        self.assertEqual(part1(self.testinput30_1), 30)
 
     def test_part2(self):
-        ...
-        # self.assertEqual(part2(self.testinput), -1)
+        self.assertEqual(part2(self.testinput1_5), 1)
+        self.assertEqual(part2(self.testinput1_6), 1)
+        self.assertEqual(part2(self.testinput1_7), 1)
+        self.assertEqual(part2(self.testinput1_8), 1)
+        self.assertEqual(part2(self.testinput6_1), 6)
+        self.assertEqual(part2(self.testinput6_2), 6)
+        self.assertEqual(part2(self.testinput5_2), 5)
+        self.assertEqual(part2(self.testinput196_1), 196)
 
 
 result = unittest.main(failfast=True, exit=False)
 if result.result.errors or result.result.failures:
+    pass
     sys.exit(1)
 print()
 

@@ -1,9 +1,10 @@
 import inspect
+import math
 import operator
-from collections.abc import Iterable
-from functools import reduce
-from typing import Callable, Any
 from collections import namedtuple
+from collections.abc import Iterable
+from functools import reduce, cache
+from typing import Callable, Any
 
 
 def d(*args):
@@ -39,3 +40,8 @@ class Grid:
 
 
 Point = namedtuple("point", ["x", "y"])
+
+
+@cache
+def distance(p1: Point, p2: Point) -> float:
+    return math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2)
