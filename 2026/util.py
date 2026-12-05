@@ -6,6 +6,11 @@ from collections.abc import Iterable
 from functools import reduce, cache
 from typing import Callable, Any
 
+try:
+    from rich import print
+except ImportError:
+    pass
+
 
 def d(*args):
     """Debug print"""
@@ -38,6 +43,22 @@ class Grid:
                 val = self.g[x][y]
                 callback(x, y, val)
 
+    def pgrid(self):
+        print("\n".join(self.g))
+
+    def ppoints(self, points: Iterable["Point"]):
+        for x in range(self.rows):
+            for y in range(self.cols):
+                val = self.g[x][y]
+                for i, p in enumerate(points, start=1):
+                    if p.x == x and p.y == y:
+                        val = str(i)
+                        val = "[bold red]" + val + "[/]"
+                        break
+                print(val, end="")
+            print()
+        print()
+
 
 Point = namedtuple("point", ["x", "y"])
 
@@ -45,3 +66,13 @@ Point = namedtuple("point", ["x", "y"])
 @cache
 def distance(p1: Point, p2: Point) -> float:
     return math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2)
+
+
+@cache
+def add_points(p1: Point, p2: Point) -> Point:
+    return Point(x=p1.x + p2.x, y=p1.y + p2.y)
+
+
+@cache
+def sub_points(p1: Point, p2: Point) -> Point:
+    return Point(x=p1.x - p2.x, y=p1.y - p2.y)
