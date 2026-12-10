@@ -28,6 +28,20 @@ def testing():
     )
 
 
+NUMBER_EMOJI = {
+    0: "0️⃣",
+    1: "1️⃣",
+    2: "2️⃣",
+    3: "3️⃣",
+    4: "4️⃣",
+    5: "5️⃣",
+    6: "6️⃣",
+    7: "7️⃣",
+    8: "8️⃣",
+    9: "9️⃣",
+}
+
+
 class Grid:
     def __init__(self, grid_str: str) -> "Grid":
         self.g = grid_str.splitlines()
@@ -52,6 +66,7 @@ class Grid:
                 val = self.g[x][y]
                 for i, p in enumerate(points, start=1):
                     if p.x == x and p.y == y:
+                        # val = NUMBER_EMOJI[i] + " "
                         val = str(i)
                         val = "[bold red]" + val + "[/]"
                         break

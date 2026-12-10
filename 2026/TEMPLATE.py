@@ -50,4 +50,8 @@ with open(f"{day}.input") as in_file:
         ans = part(in_file.read())
         t1 = time.perf_counter()
         print(f"{part.__name__} answer:", ans)
-        print(f"(took {t1 - t0:.3f} seconds)")
+        duration = t1 - t0
+        print(f"(took {duration:.3f} seconds)")
+        if duration > 60:
+            minutes, seconds = divmod(duration, 60)
+            print(f"({int(minutes)}:{seconds:.3f} seconds)")

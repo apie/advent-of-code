@@ -15,18 +15,20 @@ from util import d, Grid, Point, distance, testing, add_points, sub_points
 
 day = __file__.split("/")[-1].removesuffix(".py")
 print("Day", day)
+# TREE_CHAR = "🎄"
+TREE_CHAR = "#"
 
 
 def parse_input(in_str: str) -> tuple[Grid, set[Point]]:
     trees = set()
 
     def collect_trees(x: int, y: int, val: str):
-        is_a_tree = val == "#"
+        is_a_tree = val == TREE_CHAR
         if not is_a_tree:
             return
         trees.add(Point(x=x, y=y))
 
-    grid = in_str.strip()
+    grid = in_str.strip().replace("#", TREE_CHAR)
     d()
     d(grid)
 
@@ -93,7 +95,7 @@ def part1(in_str: str) -> int:
 
 
 def part2(in_str: str) -> int:
-    """Part 2: seach squares, also allow rotated squares"""
+    """Part 2: search squares, also allow rotated squares"""
     d()
     d("----------part2----------")
     g, trees = parse_input(in_str)
@@ -102,11 +104,22 @@ def part2(in_str: str) -> int:
     sorted_squares = set()
     for tree1 in sorted(trees):
         # d(f"considering tree1 {tree1}")
-        for tree2 in trees - set([tree1]):
+        # left means: lower x
+        # lower means: higher y
+        # assuming tree1 is upper left, tree2 must be right and equal or lower of tree1
+        for tree2 in {t for t in trees if t.x > tree1.x and t.y >= tree1.y}:
             # d(f" found tree2 {tree2} distance: {distance(tree1, tree2)}")
             found = False
             z = 1 / (math.sqrt(2) * distance(tree1, tree2))
-            for tree3 in trees - set([tree1, tree2]):
+            # tree3 must be left of tree2 and lower of tree1. and distance to t1 must be dt1t2
+            # 1 2
+            # 3 4
+            #
+            # 1
+            #   2
+            # 3
+            # 4
+            for tree3 in {t for t in trees if t.x < tree2.x and t.y > tree1.y}:
                 if found:
                     continue
                 if (
@@ -119,27 +132,10 @@ def part2(in_str: str) -> int:
                     d(f"  found tree3 {tree3} at same distance")
                     # calculate tree4
                     tree4 = sub_points(add_points(tree2, tree3), tree1)
-                    if tree4 in trees - set([tree1, tree2, tree3]):
+                    if tree4 in trees:
                         if distance(tree1, tree4) != distance(tree2, tree3):
                             d("xx3")
                             continue
-                        # all direct connected sides must have the same length, the diagonals must be equal but have another length. it must be sqrt2 times bigger.
-                        if False:
-                            direct_sides_equal = (
-                                distance(tree1, tree2)
-                                == distance(tree1, tree3)
-                                == distance(tree2, tree4)
-                                == distance(tree3, tree4)
-                            )
-                            if not direct_sides_equal:
-                                print("x1")
-                                continue
-                            if distance(tree1, tree2) == distance(tree1, tree4):
-                                print("x2")
-                                continue
-                            if distance(tree1, tree4) != distance(tree2, tree3):
-                                print("x3")
-                                continue
                         square = (tree1, tree2, tree3, tree4)
                         sorted_square = tuple(sorted(square))
                         if sorted_square not in sorted_squares:
@@ -367,4 +363,8 @@ with open(f"{day}.input") as in_file:
         ans = part(in_file.read())
         t1 = time.perf_counter()
         print(f"{part.__name__} answer:", ans)
-        print(f"(took {t1 - t0:.3f} seconds)")
+        duration = t1 - t0
+        print(f"(took {duration:.3f} seconds)")
+        if duration > 60:
+            minutes, seconds = divmod(duration, 60)
+            print(f"({int(minutes)}:{seconds:.3f} seconds)")
