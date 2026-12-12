@@ -10,7 +10,8 @@ import unittest
 import operator
 import re
 from functools import cache
-import itertools
+from pathlib import Path
+from datetime import datetime
 
 from rich import print
 
@@ -18,6 +19,27 @@ from util import d
 
 day = __file__.split("/")[-1].removesuffix(".py")
 print("Day", day)
+
+LOGFILE = Path(__file__).parent / f"{day}.log"
+# clear logfile
+with open(LOGFILE, "w") as f:
+    f.write("")
+
+tt0 = time.perf_counter()
+ttll = tt0
+
+
+def append_log(text: str):
+    global ttll
+    tt1 = time.perf_counter()
+    time_since_start = tt1 - tt0
+    time_since_last_log = tt1 - ttll
+    ttll = tt1
+    with open(LOGFILE, "a") as f:
+        f.write(
+            f"{datetime.now()} {time_since_start=:07.3f} {time_since_last_log=:07.3f}: {text}\n"
+        )
+
 
 OPERATIONS = {
     "A": lambda a, b: int(operator.concat(str(a), str(b))),
@@ -105,6 +127,7 @@ def part1(in_str: str) -> int:
 
 
 def calculate2(buttons, initial, buttonpresses) -> int:
+    """same as calculate() but ignores calculations if result is more than 4 digits"""
     rv = initial
     for p in buttonpresses:
         ov = rv
@@ -139,22 +162,23 @@ def part2(in_str: str) -> int:
     buttons = in_str.strip().replace("[", "").replace("]", "").split(" ")
     print(f"{buttons=}")
     possible_numbers = set()
-    for comb in itertools.chain(
-        itertools.combinations_with_replacement(buttons, 1),
-        itertools.combinations_with_replacement(buttons, 2),
-        # itertools.combinations_with_replacement(buttons, 3),
-        # itertools.combinations_with_replacement(buttons, 4),
-        # itertools.combinations_with_replacement(buttons, 5),
-        # itertools.combinations_with_replacement(buttons, 6),
-        # itertools.combinations_with_replacement(buttons, 7),
-        # itertools.combinations_with_replacement(buttons, 8),
-        # itertools.combinations_with_replacement(buttons, 9),
-    ):
-        for perm in itertools.permutations(comb):
-            d("in", perm)
-            ans = calculate2(buttons, 0, perm)
-            d("ans", ans)
-            possible_numbers.add(ans)
+    d("r1")
+    append_log("r1")
+    for b in buttons:
+        d("in", b)
+        ans = calculate2(buttons, 0, [b])
+        d("ans", ans)
+        possible_numbers.add(ans)
+    for i in range(2, 16):
+        d("r", i)
+        append_log(f"r{i} {len(possible_numbers)=}")
+        for possible_number in set(possible_numbers):
+            for b in buttons:
+                d("in", b, "pn", possible_number)
+                ans = calculate2(buttons, possible_number, [b])
+                d("ans", ans)
+                possible_numbers.add(ans)
+
     d(sorted(possible_numbers))
     return sum(possible_numbers)
 
