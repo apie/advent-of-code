@@ -24,7 +24,7 @@ OPERATIONS = {
     "*A": operator.mul,
     "/A": operator.floordiv,
     "A->B": lambda s, a, b: int(str(s).replace(str(a), str(b))),
-    "oct": lambda v: int(oct(int(v))[2:]),
+    "oct": lambda v: int(oct(int(v))[2:]),  # ltrims 0o
     "bksp": lambda v: int(str(v)[: len(str(v)) - 1] or 0),
 }
 
@@ -80,23 +80,83 @@ def part1(in_str: str) -> int:
     buttons = in_str.strip().replace("[", "").replace("]", "").split(" ")
     print(f"{buttons=}")
     possible_numbers = set()
-    for comb in itertools.chain(
-        itertools.combinations_with_replacement(buttons, 1),
-        itertools.combinations_with_replacement(buttons, 2),
-        itertools.combinations_with_replacement(buttons, 3),
-    ):
-        for perm in itertools.permutations(comb):
-            d("in", perm)
-            ans = calculate(buttons, 0, perm)
+    for b in buttons:
+        d("in", b)
+        ans = calculate(buttons, 0, [b])
+        d("ans", ans)
+        possible_numbers.add(ans)
+    d("r2")
+    for possible_number in set(possible_numbers):
+        for b in buttons:
+            d("in", b, "pn", possible_number)
+            ans = calculate(buttons, possible_number, [b])
             d("ans", ans)
             possible_numbers.add(ans)
+    d("r3")
+    for possible_number in set(possible_numbers):
+        for b in buttons:
+            d("in", b, "pn", possible_number)
+            ans = calculate(buttons, possible_number, [b])
+            d("ans", ans)
+            possible_numbers.add(ans)
+
     d(sorted(possible_numbers))
     return sum(possible_numbers)
 
 
+def calculate2(buttons, initial, buttonpresses) -> int:
+    rv = initial
+    for p in buttonpresses:
+        ov = rv
+        if not p:
+            continue
+        v = re.findall(r"\d", p)
+        v1, v2 = None, None
+        if v:
+            if len(v) > 1:
+                v1, v2 = int(v[0]), int(v[1])
+            else:
+                v1 = int(v[0])
+        d("v1 v2", v1, v2)
+        name, op = operate(p)
+        d("rv", rv, "op", name, op, "v1", v1, "v2", v2)
+        if v1 is not None and v2 is not None:
+            rv = op(rv, v1, v2)
+        elif v1 is not None:
+            rv = op(rv, v1)
+        else:
+            if p == "bksp" and rv == 0:
+                pass
+            else:
+                rv = op(rv)
+        if len(str(rv)) > 4:
+            rv = ov
+    return rv
+
+
 def part2(in_str: str) -> int:
     """Part 2:What is the sum of every number reachable in any number of button presses? Screen can max display 4 digits"""
-    return -1
+    buttons = in_str.strip().replace("[", "").replace("]", "").split(" ")
+    print(f"{buttons=}")
+    possible_numbers = set()
+    for comb in itertools.chain(
+        itertools.combinations_with_replacement(buttons, 1),
+        itertools.combinations_with_replacement(buttons, 2),
+        # itertools.combinations_with_replacement(buttons, 3),
+        # itertools.combinations_with_replacement(buttons, 4),
+        # itertools.combinations_with_replacement(buttons, 5),
+        # itertools.combinations_with_replacement(buttons, 6),
+        # itertools.combinations_with_replacement(buttons, 7),
+        # itertools.combinations_with_replacement(buttons, 8),
+        # itertools.combinations_with_replacement(buttons, 9),
+    ):
+        for perm in itertools.permutations(comb):
+            d("in", perm)
+            ans = calculate2(buttons, 0, perm)
+            d("ans", ans)
+            possible_numbers.add(ans)
+    d(sorted(possible_numbers))
+    return sum(possible_numbers)
 
 
 class Tester(unittest.TestCase):
@@ -109,7 +169,7 @@ class Tester(unittest.TestCase):
         self.assertEqual(part1(self.testinput), 4268)
 
     def test_part2(self):
-        self.assertEqual(part2(self.testinput), -1)
+        self.assertEqual(part2(self.testinput), 35332647)
 
 
 result = unittest.main(failfast=True, exit=False)

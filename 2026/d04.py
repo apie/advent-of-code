@@ -193,8 +193,8 @@ with open(f"{day}.input") as in_file:
         t0 = time.perf_counter()
         append_log(f"trying {part.__name__}...")
         ans = part(in_file.read())
-        if part.__name__ == 'part1':
-            assert ans < 8349, 'too high'
+        if part.__name__ == "part1":
+            assert ans < 8349, "too high"
         t1 = time.perf_counter()
         print(f"{part.__name__} answer:", ans)
         duration = t1 - t0
