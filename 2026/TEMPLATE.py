@@ -43,7 +43,7 @@ print()
 
 
 # Redefine d to a noop function so we dont get debug print in the real program
-def d(): ...  # noqa
+def d(*args): ...  # noqa
 
 
 with open(f"{day}.input") as in_file:
