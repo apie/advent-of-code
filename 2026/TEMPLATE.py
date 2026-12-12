@@ -1,11 +1,14 @@
 # /// script
 # requires-python = ">=3.15"
 # dependencies = [
+#   "rich",
 # ]
 # ///
 import sys
 import time
 import unittest
+
+from rich import print
 
 from util import d
 
